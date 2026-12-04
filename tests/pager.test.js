@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {pageIndex} from '../src/core/pager.js';
+test('horizontal offsets choose the nearest page and clamp overscroll',()=>{assert.equal(pageIndex(0,320,2),0);assert.equal(pageIndex(175,320,2),1);assert.equal(pageIndex(-20,320,2),0);assert.equal(pageIndex(999,320,2),1);assert.equal(pageIndex(10,0,2),0);assert.equal(pageIndex(640,320,4),2);});
