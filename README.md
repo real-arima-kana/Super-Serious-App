@@ -27,3 +27,5 @@ Node tests cover input normalization, immutable reordering, trim boundaries, reg
 ## Bundled defaults
 
 The default board is the original user-supplied export, including audio bytes, tile order and playback settings. The Netherite clip retains its saved end boundary. The bundled backup is cached offline and loaded through the ordinary backup parser. There is no special meme installer or remote audio dependency.
+
+The five original recordings are loudness-matched to approximately -18 LUFS using playback-only gains in `loudness.js`. The exact audio content is identified by SHA-256, independent of tile ID, so existing boards and backups benefit automatically; unrelated custom audio remains unchanged. Individual volume and master volume multiply the calibrated gain. Original files, trim and speed are not changed. Multiple simultaneous sounds may still sum above the output peak limit.
