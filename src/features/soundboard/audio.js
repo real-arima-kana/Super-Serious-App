@@ -1,0 +1,15 @@
+import {playbackWindow} from './model.js';
+// Each play gets its own source and gain. Decode promises may be shared, never sources.
+export class AudioEngine {
+  #ctx;#master;#cache=new WeakMap();#active=new Set();#pending=new Set();#timers=new Set();#volume=1;#disposed=false;#emit;
+  constructor(onChange=()=>{}){this.#emit=onChange;}
+  get counts(){const m=new Map();for(const x of [...this.#active,...this.#pending,...this.#timers]){const c=m.get(x.id)||{playing:0,queued:0};if(this.#timers.has(x))c.queued++;else c.playing++;m.set(x.id,c);}return m;}
+  #context(){if(this.#disposed)throw new Error('Audio is closed');if(!this.#ctx){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)throw new Error('Audio is unavailable');this.#ctx=new C();this.#master=this.#ctx.createGain();this.#master.gain.value=this.#volume;this.#master.connect(this.#ctx.destination);}return this.#ctx;}
+  async unlock(){const c=this.#context();if(c.state!=='running')await c.resume();return c;}
+  setVolume(value){this.#volume=value;if(this.#master)this.#master.gain.setTargetAtTime(value,this.#ctx.currentTime,.015);}
+  async decode(blob){const c=this.#context();let p=this.#cache.get(blob);if(!p){p=blob.arrayBuffer().then(b=>c.decodeAudioData(b));this.#cache.set(blob,p);p.catch(()=>this.#cache.delete(blob));}return p;}
+  async play(sound){if(this.#disposed)return;const token={id:sound.id};this.#pending.add(token);this.#emit();try{const [,buffer]=await Promise.all([this.unlock(),this.decode(sound.audio)]);if(!this.#pending.has(token)||this.#disposed)return;const {start,end,length}=playbackWindow(sound,buffer.duration);const source=this.#ctx.createBufferSource(),gain=this.#ctx.createGain();source.buffer=buffer;source.playbackRate.value=sound.speed;gain.gain.value=sound.volume;source.connect(gain);gain.connect(this.#master);const entry={id:sound.id,source,gain};source.onended=()=>{this.#active.delete(entry);source.disconnect();gain.disconnect();this.#emit();};this.#pending.delete(token);this.#active.add(entry);try{if(sound.loop){source.loop=true;source.loopStart=start;source.loopEnd=end;source.start(0,start);}else source.start(0,start,length);}catch(e){this.#active.delete(entry);source.disconnect();gain.disconnect();throw e;}}finally{this.#pending.delete(token);this.#emit();}}
+  async schedule(sound,seconds,onError=console.error){if(this.#disposed)return;const entry={id:sound.id,handle:null};this.#timers.add(entry);this.#emit();try{const ready=this.unlock();entry.handle=setTimeout(()=>{if(!this.#timers.delete(entry))return;this.#emit();this.play(sound).catch(onError);},seconds*1000);await ready;}catch(e){clearTimeout(entry.handle);this.#timers.delete(entry);this.#emit();throw e;}}
+  stop(id){for(const token of this.#pending)if(id==null||token.id===id)this.#pending.delete(token);for(const e of this.#timers)if(id==null||e.id===id){clearTimeout(e.handle);this.#timers.delete(e);}for(const e of this.#active)if(id==null||e.id===id){this.#active.delete(e);try{e.source.stop();}catch{}e.source.disconnect();e.gain.disconnect();}this.#emit();}
+  dispose(){this.#disposed=true;this.stop();this.#ctx?.close().catch(()=>{});}
+}
