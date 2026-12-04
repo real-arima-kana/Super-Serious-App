@@ -68,3 +68,6 @@ export function renderStarter(kind,rate=22050){
 }
 export function missingStarters(sounds,specs){const ids=new Set(sounds.map(sound=>sound.id));return specs.filter(spec=>!ids.has(spec.id));}
 export function addStarterSounds(sounds){return [...sounds,...missingStarters(sounds,STARTERS).map(spec=>normalizeSound({id:spec.id,name:spec.name,color:spec.color,audio:new Blob([renderStarter(spec.id.slice(8))],{type:'audio/wav'})}))];}
+
+// A one-time upgrade for older empty boards, not a reset of a user's library.
+export function shouldSeedStarters(data,sounds){return data?.starterSetupComplete!==true&&sounds.length===0;}
