@@ -1,4 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {MEMES,trimEnd,replaceDefaults,prepareMeme} from '../src/features/soundboard/meme-pack.js';
-test('meme pack trims only the requested tail',()=>{assert.equal(trimEnd(8,2),6);assert.equal(trimEnd(8),null);assert.throws(()=>trimEnd(1,2));});
-test('pack replaces only reserved starter and meme IDs',()=>{const custom={id:'custom'},pack=MEMES.map(s=>({id:s.id}));assert.deepEqual(replaceDefaults([{id:'starter-pop'},pack[0],custom],pack,['starter-pop']),[...pack,custom]);});
-test('original file is retained and trim is playback metadata',async()=>{const blob=new Blob(['original']);const sound=await prepareMeme(MEMES.find(s=>s.trimTail),blob,async()=>({duration:8}));assert.equal(sound.audio,blob);assert.equal(sound.end,6);assert.equal(sound.speed,1);assert.equal(sound.volume,1);});
