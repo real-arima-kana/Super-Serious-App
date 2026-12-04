@@ -22,3 +22,7 @@ Add a tile with +, select audio or record, optionally choose a photo and/or name
 ## Verification
 
 Node tests cover input normalization, immutable reordering, trim boundaries, registry duplicate protection, separate overlapping sources, pending decode cancellation, timer independence/cancellation, and per-sound stop. The audio engine tests use a fake Web Audio context. Browser end-to-end testing was blocked by the execution environment's navigation policy. On actual mobile hardware, verify first-tap audio, imported formats, recording permissions, rapid tapping, photo rendering, long press, reload persistence, offline installation, backups, and timer behavior. Multiple simultaneously open app tabs are not designed for concurrent editing.
+
+## Meme pack
+
+Settings → Install meme pack guides users through the five exact source recordings. Select the original downloaded files (direct browser import is offered when a verified media URL is available and the server permits cross-origin downloads). The public repository does not contain those recordings. All five are validated before replacing the six synthesised defaults or existing meme-pack tiles. Custom sounds and settings stay intact. The Netherite clip uses a non-destructive end boundary two seconds before the decoded duration; all other clips play in full at original speed. Original file bytes stay in IndexedDB and backups. No remote connection is needed after successful import.
