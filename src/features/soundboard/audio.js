@@ -1,5 +1,6 @@
 import {playbackWindow} from './model.js';
 import {defaultPlaybackGain} from './loudness.js';
+import {playbackPlan} from './playback-plan.js';
 // Each play gets its own source and gain. Decode promises may be shared, never sources.
 export class AudioEngine {
   #ctx;#master;#cache=new WeakMap();#active=new Set();#pending=new Set();#timers=new Set();#volume=1;#disposed=false;#emit;
@@ -9,8 +10,40 @@ export class AudioEngine {
   async unlock(){const c=this.#context();if(c.state!=='running')await c.resume();return c;}
   setVolume(value){this.#volume=value;if(this.#master)this.#master.gain.setTargetAtTime(value,this.#ctx.currentTime,.015);}
   async decode(blob){const c=this.#context();let p=this.#cache.get(blob);if(!p){p=blob.arrayBuffer().then(b=>c.decodeAudioData(b));this.#cache.set(blob,p);p.catch(()=>this.#cache.delete(blob));}return p;}
-  async play(sound){if(this.#disposed)return;const token={id:sound.id};this.#pending.add(token);this.#emit();try{const [,buffer,level]=await Promise.all([this.unlock(),this.decode(sound.audio),defaultPlaybackGain(sound.audio)]);if(!this.#pending.has(token)||this.#disposed)return;const {start,end,length}=playbackWindow(sound,buffer.duration);const source=this.#ctx.createBufferSource(),gain=this.#ctx.createGain();source.buffer=buffer;source.playbackRate.value=sound.speed;gain.gain.value=sound.volume*level;source.connect(gain);gain.connect(this.#master);const entry={id:sound.id,source,gain};source.onended=()=>{this.#active.delete(entry);source.disconnect();gain.disconnect();this.#emit();};this.#pending.delete(token);this.#active.add(entry);try{if(sound.loop){source.loop=true;source.loopStart=start;source.loopEnd=end;source.start(0,start);}else source.start(0,start,length);}catch(e){this.#active.delete(entry);source.disconnect();gain.disconnect();throw e;}}finally{this.#pending.delete(token);this.#emit();}}
-  async schedule(sound,seconds,onError=console.error){if(this.#disposed)return;const entry={id:sound.id,handle:null};this.#timers.add(entry);this.#emit();try{const ready=this.unlock();entry.handle=setTimeout(()=>{if(!this.#timers.delete(entry))return;this.#emit();this.play(sound).catch(onError);},seconds*1000);await ready;}catch(e){clearTimeout(entry.handle);this.#timers.delete(entry);this.#emit();throw e;}}
-  stop(id){for(const token of this.#pending)if(id==null||token.id===id)this.#pending.delete(token);for(const e of this.#timers)if(id==null||e.id===id){clearTimeout(e.handle);this.#timers.delete(e);}for(const e of this.#active)if(id==null||e.id===id){this.#active.delete(e);try{e.source.stop();}catch{}e.source.disconnect();e.gain.disconnect();}this.#emit();}
+  #release(entry,stop=false){
+    if(!this.#active.delete(entry))return;
+    for(const source of entry.sources){source.onended=null;if(stop)try{source.stop();}catch{}source.disconnect();}
+    entry.sources.clear();entry.gain.disconnect();
+  }
+  async play(sound,mode='normal'){
+    if(this.#disposed)return;
+    const token={id:sound.id};this.#pending.add(token);this.#emit();
+    try{
+      const [,buffer,level]=await Promise.all([this.unlock(),this.decode(sound.audio),defaultPlaybackGain(sound.audio)]);
+      if(!this.#pending.has(token)||this.#disposed)return;
+      const {start,end,length}=playbackWindow(sound,buffer.duration);
+      const stages=playbackPlan(sound,mode,length);
+      const gain=this.#ctx.createGain();gain.gain.value=sound.volume*level;gain.connect(this.#master);
+      const entry={id:sound.id,gain,sources:new Set()};this.#pending.delete(token);this.#active.add(entry);
+      // All four repetitions belong to one independent voice. Scheduling on the
+      // audio clock avoids gaps, and stop cancels even sources not yet started.
+      const when=stages.length>1?this.#ctx.currentTime+.015:0;
+      try{
+        for(const stage of stages){
+          const source=this.#ctx.createBufferSource();entry.sources.add(source);
+          source.buffer=buffer;source.playbackRate.value=stage.rate;source.connect(gain);
+          source.onended=()=>{
+            if(!entry.sources.delete(source))return;
+            source.disconnect();
+            if(entry.sources.size===0){this.#release(entry);this.#emit();}
+          };
+          if(stage.loop){source.loop=true;source.loopStart=start;source.loopEnd=end;source.start(when+stage.offset,start);}
+          else source.start(when+stage.offset,start,length);
+        }
+      }catch(error){this.#release(entry,true);throw error;}
+    }finally{this.#pending.delete(token);this.#emit();}
+  }
+  async schedule(sound,seconds,onError=console.error,mode='normal'){if(this.#disposed)return;const entry={id:sound.id,handle:null};this.#timers.add(entry);this.#emit();try{const ready=this.unlock();entry.handle=setTimeout(()=>{if(!this.#timers.delete(entry))return;this.#emit();this.play(sound,mode).catch(onError);},seconds*1000);await ready;}catch(e){clearTimeout(entry.handle);this.#timers.delete(entry);this.#emit();throw e;}}
+  stop(id){for(const token of this.#pending)if(id==null||token.id===id)this.#pending.delete(token);for(const e of this.#timers)if(id==null||e.id===id){clearTimeout(e.handle);this.#timers.delete(e);}for(const e of this.#active)if(id==null||e.id===id){this.#release(e,true);}this.#emit();}
   dispose(){this.#disposed=true;this.stop();this.#ctx?.close().catch(()=>{});}
 }

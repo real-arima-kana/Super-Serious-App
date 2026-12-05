@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {playbackPlan} from '../src/features/soundboard/playback-plan.js';
+test('speed sequence schedules four full clips without gaps, ignoring per-tile loop',()=>{const p=playbackPlan({speed:1,loop:true},'sequence',3);assert.deepEqual(p.map(s=>s.rate),[1,1.5,2,.75]);assert.deepEqual(p.map(s=>s.offset),[0,3,5,6.5]);assert.ok(p.every(s=>!s.loop));});
+test('normal and repeat preserve tile speed and ordinary loop settings',()=>{assert.deepEqual(playbackPlan({speed:1.2,loop:false},'normal',2),[{rate:1.2,offset:0,loop:false}]);assert.equal(playbackPlan({speed:1.2,loop:false},'repeat',2)[0].loop,true);assert.equal(playbackPlan({speed:1.2,loop:true},'normal',2)[0].loop,true);});
