@@ -1,5 +1,6 @@
 import {dialog,notify} from '../../core/dom.js';
 import {normalizeSound,playbackWindow} from './model.js';
+import {trimSilence} from './silence.js';
 export function openEditor(existing,engine,onSave,onDelete){
  const s=normalizeSound(existing??{}),{d,content,open}=dialog(existing?'Edit sound':'New sound');d.classList.add('soundboard-editor');let audio=s.audio,image=s.image,duration=0,version=0,closed=false,stream,recorder,previewURL,busy=false;
  const form=document.createElement('form');
@@ -13,7 +14,7 @@ export function openEditor(existing,engine,onSave,onDelete){
  const save=action('Save',()=>{},'primary');save.type='submit';save.disabled=true;preview.disabled=true;
  if(existing)action('Delete sound',async()=>{if(busy||!confirm('Delete this sound?'))return;busy=true;try{await onDelete(s.id);d.close();}catch{notify('Could not delete sound.');}finally{busy=false;}},'danger');
  function updatePhoto(){if(previewURL)URL.revokeObjectURL(previewURL);previewURL=image?URL.createObjectURL(image):null;picture.hidden=remove.hidden=!image;if(image)picture.src=previewURL;else picture.removeAttribute('src');}
- async function loadAudio(blob,reset=true){const v=++version;audio=null;save.disabled=preview.disabled=true;status.textContent='Reading audio…';try{const b=await engine.decode(blob);if(closed||v!==version)return;audio=blob;duration=b.duration;if(reset){start.value='0';end.value='';}start.max=end.max=String(duration);status.textContent=`${duration.toFixed(2)} s · ${blob.name||'Audio ready'}`;save.disabled=preview.disabled=false;}catch{if(!closed&&v===version)status.textContent='Could not read this audio format.';}}
+ async function loadAudio(blob,reset=true){const v=++version;audio=null;save.disabled=preview.disabled=true;status.textContent='Reading audio…';try{const b=await engine.decode(blob);if(closed||v!==version)return;audio=blob;duration=b.duration;if(reset){start.value='0';end.value='';}start.max=end.max=String(duration);const selected=playbackWindow({start:0,end:null},duration);const effective=trimSilence(b,selected);status.textContent=`${duration.toFixed(2)} s · ${blob.name||'Audio ready'}${selected.length-effective.length>.03?' · silent edges skipped':''}`;save.disabled=preview.disabled=false;}catch{if(!closed&&v===version)status.textContent='Could not read this audio format.';}}
  function build(){if(!audio)throw new Error('Choose audio first.');const x=normalizeSound({...s,name:name.value.trim(),audio,image,color:color.value,volume:Number(volume.value),speed:Number(speed.value),start:Number(start.value),end:end.value===''?null:Number(end.value),loop:loop.checked});playbackWindow(x,duration);return x;}
  file.onchange=()=>{if(file.files[0])loadAudio(file.files[0]);};photo.onchange=()=>{if(photo.files[0]){image=photo.files[0];updatePhoto();}};
  form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;save.disabled=true;try{await onSave(build());d.close();}catch(e){notify(e.message||'Could not save.');}finally{busy=false;save.disabled=!audio;}};

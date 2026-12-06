@@ -1,6 +1,7 @@
 import {playbackWindow} from './model.js';
 import {defaultPlaybackGain} from './loudness.js';
 import {playbackPlan} from './playback-plan.js';
+import {trimSilence} from './silence.js';
 // Each play gets its own source and gain. Decode promises may be shared, never sources.
 export class AudioEngine {
   #ctx;#master;#cache=new WeakMap();#active=new Set();#pending=new Set();#timers=new Set();#volume=1;#disposed=false;#emit;
@@ -21,7 +22,7 @@ export class AudioEngine {
     try{
       const [,buffer,level]=await Promise.all([this.unlock(),this.decode(sound.audio),defaultPlaybackGain(sound.audio)]);
       if(!this.#pending.has(token)||this.#disposed)return;
-      const {start,end,length}=playbackWindow(sound,buffer.duration);
+      const {start,end,length}=trimSilence(buffer,playbackWindow(sound,buffer.duration));
       const stages=playbackPlan(sound,mode,length);
       const gain=this.#ctx.createGain();gain.gain.value=sound.volume*level;gain.connect(this.#master);
       const entry={id:sound.id,gain,sources:new Set()};this.#pending.delete(token);this.#active.add(entry);
