@@ -1,4 +1,5 @@
-﻿// Fictional offline feed; no real accounts or external data.
+import {MIXED_REELS} from './extra-feed.js';
+// Fictional offline feed; no real accounts or external data.
 export const DEMO_REELS=Object.freeze([
   {
     "id": "demo-1",
@@ -912,7 +913,7 @@ export const DEMO_REELS=Object.freeze([
       ]
     ]
   }
-].map(r=>Object.freeze({...r,comments:Object.freeze(r.comments.map(([user,text,time,likes])=>Object.freeze({user,text,time,likes})))})));
+,...MIXED_REELS].map(r=>Object.freeze({...r,comments:Object.freeze(r.comments.map(([user,text,time,likes])=>Object.freeze({user,text,time,likes})))})));
 export function formatCount(value){
  const n=Math.max(0,Math.floor(Number(value)||0));
  if(n>=1000000)return (n/1000000).toFixed(1).replace(/\.0$/,'')+'M';

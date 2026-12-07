@@ -1,6 +1,6 @@
 import {dialog,notify} from '../../core/dom.js';
 import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap} from './model.js';
-import {reelArt} from './art.js';
+import {createMediaWindow} from './media-window.js';
 import {avatarMarkup} from './avatars.js';
 import {createImmersive} from './immersive.js';
 const icons={
@@ -42,7 +42,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
  function renderReel(reel){
    const state=states.get(reel.id);
    const post=node('article','reel-post');post.dataset.reelId=reel.id;post.setAttribute('aria-label','Sample reel by '+reel.creator);
-   const media=node('div','reel-media');media.innerHTML=reelArt(reel.art);post.append(media);
+   const media=node('div','reel-media');post.append(media);
    const rail=node('div','reel-rail');
    const like=action('heart','Like',reel.likes),comment=action('comment','Comments',displayedComments(reel,state)),repost=action('repost','Repost',reel.reposts),share=action('share','Share',reel.shares),save=action('bookmark','Save'),more=action('more','More options');
    const audioCover=node('div','reel-audio-cover');audioCover.innerHTML=svg('music');audioCover.setAttribute('aria-hidden','true');
@@ -79,11 +79,6 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    return post;
  }
  feed.append(...DEMO_REELS.map(renderReel));
- // Pause offscreen animations and respect reduced motion; moving the feed into
- // the immersive dialog keeps the same SVG elements and interaction state.
- const motion=matchMedia('(prefers-reduced-motion: reduce)'),visible=new Set(),scenes=[...feed.querySelectorAll('.reel-still')];
- function syncMotion(){for(const scene of scenes){if(!motion.matches&&!document.hidden&&visible.has(scene))scene.unpauseAnimations?.();else scene.pauseAnimations?.();}}
- const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting&&e.intersectionRatio>.5)visible.add(e.target);else visible.delete(e.target);}syncMotion();},{threshold:[0,.5,1]}):null;
- for(const scene of scenes){if(observer)observer.observe(scene);else visible.add(scene);}syncMotion();motion.addEventListener?.('change',syncMotion);document.addEventListener('visibilitychange',syncMotion);
- return ()=>{observer?.disconnect();motion.removeEventListener?.('change',syncMotion);document.removeEventListener('visibilitychange',syncMotion);immersive.dispose();if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
+ const disposeMedia=createMediaWindow(feed,DEMO_REELS);
+ return ()=>{disposeMedia();immersive.dispose();if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
 }};

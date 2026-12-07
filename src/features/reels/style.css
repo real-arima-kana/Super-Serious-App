@@ -96,3 +96,6 @@
 @media(max-height:580px){.reels-page .reel-rail{gap:0}.reels-page .reel-action{min-height:32px;padding:2px}.reels-page .reel-action svg{width:22px;height:22px}.reels-page .reel-audio-cover{display:none}}
 @media(prefers-reduced-motion:reduce){.reels-page .reel-heart-burst{animation:reel-heart-still .45s linear both!important;animation-duration:.45s!important}}
 @keyframes reel-heart-still{0%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+
+/* The feed retains fixed-height snap targets; distant controls can skip layout/paint. */
+.reels-page .reel-post{content-visibility:auto;contain-intrinsic-size:auto 600px}
