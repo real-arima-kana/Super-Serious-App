@@ -1,4 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {DEMO_REELS,createReelState,formatCount,displayedLikes} from '../src/features/reels/model.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {DEMO_REELS,createReelState,formatCount,displayedLikes,displayedComments,feedIndex} from '../src/features/reels/model.js';
+import {reelArt} from '../src/features/reels/art.js';
 test('sample reel IDs are unique and no video sources are present',()=>{assert.equal(new Set(DEMO_REELS.map(r=>r.id)).size,DEMO_REELS.length);assert.ok(DEMO_REELS.length>=3);assert.ok(DEMO_REELS.every(r=>!r.videoUrl));});
 test('local state is independent for each reel',()=>{const a=createReelState(),b=createReelState();a.liked=true;a.saved=true;a.comments.push('hello');assert.equal(b.liked,false);assert.equal(b.saved,false);assert.deepEqual(b.comments,[]);assert.equal(displayedLikes(DEMO_REELS[0],a),DEMO_REELS[0].likes+1);assert.equal(displayedLikes(DEMO_REELS[0],b),DEMO_REELS[0].likes);});
 test('compact counts are formatted for the action rail',()=>{assert.equal(formatCount(0),'0');assert.equal(formatCount(999),'999');assert.equal(formatCount(2400),'2.4K');assert.equal(formatCount(1000000),'1M');});
+
+test('fictional comments are present and local comment counts stay consistent',()=>{for(const r of DEMO_REELS){assert.ok(r.comments.length>=3);assert.ok(r.comments.every(c=>c.user&&c.text&&c.time));const state=createReelState();assert.equal(displayedComments(r,state),r.comments.length);state.comments.push('mine');assert.equal(displayedComments(r,state),r.comments.length+1);}});
+test('resize restoration chooses nearest reel and clamps to feed',()=>{assert.equal(feedIndex(660,640,5),1);assert.equal(feedIndex(-50,640,5),0);assert.equal(feedIndex(4000,640,5),4);assert.equal(feedIndex(0,0,5),0);});
+
+test('local artwork has unique SVG definitions and matching references',()=>{for(const r of DEMO_REELS){const svg=reelArt(r.art);assert.ok(svg.includes('<svg'));const ids=[...svg.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);assert.ok(ids.every(id=>id.startsWith(r.art+'-')));for(const ref of svg.matchAll(/url\(#([^)]+)\)/g))assert.ok(ids.includes(ref[1]));}});

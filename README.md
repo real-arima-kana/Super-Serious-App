@@ -37,3 +37,5 @@ The shared app themes use neutral greys and red accents (dark, light and midnigh
 ## Reels prototype
 
 `src/features/reels/` is an independent, lazy-loaded page. It has an orange shell theme, a vertical snap feed and local demo interactions for likes, comments, following and saving. The video surface is a static placeholder; there is no video playback, Instagram integration, network sharing, account system or persistent social data. Sample content and interaction state are independent of the soundboard. The existing pager restores each feature's own theme on selection. The shared header and page dots remain available for switching apps.
+
+The Reels preview has five fictional posts with offline SVG stills and fictional comments. Full screen moves the existing feed into a modal and requests browser fullscreen when supported, preserving the current post and interactions. Share exits immersive mode; Escape/system fullscreen exit also restores the normal page. The immersive layout uses a conventional dark social-feed treatment rather than the orange outer shell. No actual account or video connection is present.
