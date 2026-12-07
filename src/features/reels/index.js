@@ -2,6 +2,7 @@ import {dialog,notify} from '../../core/dom.js';
 import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap,shuffleReels} from './model.js';
 import {createMediaWindow} from './media-window.js';
 import {visibleThreads} from './comment-threads.js';
+import {createThreadView} from './thread-view.js';
 import {musicCover} from './covers.js';
 import {attachAvatar,releaseAvatars} from './avatars.js';
 import {createImmersive} from './immersive.js';
@@ -67,7 +68,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
      const {d,content,open}=sheet('Comments');d.classList.add('reels-comment-sheet');const list=node('div','reel-comments');
      const form=node('form','reel-comment-form'),input=node('input');input.type='text';input.placeholder='Add a comment…';input.maxLength=280;input.required=true;input.setAttribute('aria-label','Comment');const send=node('button','primary','Post');send.type='submit';form.append(input,send);
      const replyBar=node('div','reel-reply-target'),cancel=node('button','','×');cancel.type='button';cancel.setAttribute('aria-label','Cancel reply');replyBar.hidden=true;
-     let replying=null;const expanded=new Set();
+     let replying=null;
      function clearReply(){replying=null;replyBar.hidden=true;input.placeholder='Add a comment…';}
      cancel.onclick=clearReply;
      function replyTo(c,parentId){replying=parentId||c.id;replyBar.replaceChildren(node('span','','Replying to '+c.user),cancel);replyBar.hidden=false;input.placeholder='Reply to '+c.user+'…';input.focus();}
@@ -85,19 +86,9 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
        heart.onclick=()=>{if(state.commentLikes.has(c.id))state.commentLikes.delete(c.id);else state.commentLikes.add(c.id);update();};update();
        el.append(portrait,body,heart);return el;
      }
-     function redraw(){
-       const top=list.scrollTop;releaseAvatars(list);list.replaceChildren();
-       for(const c of visibleThreads(reel,state)){
-         const thread=node('div','reel-thread');thread.append(row(c,null));
-         if(c.replies.length){
-           const toggle=node('button','reel-view-replies',expanded.has(c.id)?'Hide replies':'View '+c.replies.length+' '+(c.replies.length===1?'reply':'replies'));toggle.type='button';toggle.setAttribute('aria-expanded',String(expanded.has(c.id)));toggle.onclick=()=>{if(expanded.has(c.id))expanded.delete(c.id);else expanded.add(c.id);redraw();};thread.append(toggle);
-           if(expanded.has(c.id)){const replies=node('div','reel-comment-replies');for(const child of c.replies)replies.append(row(child,c.id));thread.append(replies);}
-         }
-         list.append(thread);
-       }
-       list.scrollTop=top;
-     }
-     form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;if(replying){state.comments.push({text:value,replyTo:replying});expanded.add(replying);}else state.comments.push(value);input.value='';clearReply();comment.value.textContent=formatCount(displayedComments(reel,state));redraw();};
+     const threadView=createThreadView(list,{node,renderRow:row});
+     function redraw(){threadView.sync(visibleThreads(reel,state));}
+     form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const parent=replying;if(parent)state.comments.push({text:value,replyTo:parent});else state.comments.push(value);input.value='';clearReply();comment.value.textContent=formatCount(displayedComments(reel,state));redraw();if(parent)threadView.setExpanded(parent,true);};
      redraw();content.append(list,replyBar,form);open();
    };
    share.b.onclick=()=>{if(immersive.active){immersive.exit();return;}const {content,open}=sheet('Share');content.append(node('p','muted','Sharing will be available when real reels are added.'));open();};

@@ -74,16 +74,21 @@ export function profileSpec(user){
  if(type<7)return {kind:'portrait',url:'https://randomuser.me/api/portraits/thumb/'+((h>>>8)%2?'women':'men')+'/'+((h>>>11)%100)+'.jpg'};
  return {kind:'photo',url:'https://picsum.photos/seed/reels-avatar-'+(h%211)+'/80/80'};
 }
+// Stable, rare cameos rather than repeating catchphrases in every thread.
+// Choose 60 distinct slots in 110 posts; one character appears only once.
+const fanSlots=new Map();
+const uniqueLines=new Set();
+for(let i=0;i<FAN_ACCOUNTS.length;i++){
+ const fan=FAN_ACCOUNTS[(i*23)%FAN_ACCOUNTS.length];
+ const slot=(i*47+9)%110;
+ const choices=fan.lines.filter(line=>!uniqueLines.has(line.trim().toLowerCase()));
+ if(!choices.length)continue;
+ const msg=choices[profileHash(fan.user)%choices.length];
+ uniqueLines.add(msg.trim().toLowerCase());fanSlots.set(slot,[fan.user,msg,['3h','42m','1d','15m'][i%4],(i*17)%29]);
+}
 export function addFanComments(reel,index){
- // Most threads receive one or two occasional fan-account replies, not a takeover.
- if(index>=FAN_ACCOUNTS.length&&index%5===4)return reel.comments;
- const count=index%4===0?3:index%3===0?2:1;
- const additions=Array.from({length:count},(_,j)=>{
-   const fan=FAN_ACCOUNTS[(index+j*23)%FAN_ACCOUNTS.length];
-   const msg=fan.lines[Math.floor(index/3+j*2)%fan.lines.length];
-   return [fan.user,msg,['3h','42m','1d','15m'][index%4],(index*17+j*9)%29];
- });
- const comments=reel.comments.slice();comments.splice(Math.min(2+index%4,comments.length),0,...additions);return comments;
+ const cameo=fanSlots.get(index);if(!cameo)return reel.comments;
+ const comments=reel.comments.slice();comments.splice(Math.min(2+index%6,comments.length),0,cameo);return comments;
 }
 function safeImage(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='cdn.myanimelist.net'?u.href:null;}catch{return null;}}
 function normalized(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'');}
@@ -105,7 +110,8 @@ function seriesCharacters(id){
 const directPortraits={
  'subaru.natsuki_':'1c','emilia_tan':'2a','rem.ram_maid':'4c','ram.roswaal':'5c','beako.library':'6a','roswaal.longvowels':'7b','reinhard.astrea':'9b','otto.merchant':'21'
 };
-export function officialPortrait(fan){const key=directPortraits[fan.user];return key?'https://re-zero-anime.jp/tv/assets/character/n/'+key+'.webp':null;}
+const kaguyaPortraits={'kaguya.shinomiya':'01','miyuki.studentcouncil':'02','chika.fujiwara':'03','ishigami_underrated':'04','miko.rules':'05','hayasaka.ai':'06'};
+export function officialPortrait(fan){const key=directPortraits[fan.user],kaguya=kaguyaPortraits[fan.user];return key?'https://re-zero-anime.jp/tv/assets/character/n/'+key+'.webp':kaguya?'https://kaguya.love/2nd/assets/img/chara/thumb_chara'+kaguya+'.png':null;}
 const aniListCache=new Map();
 async function aniListPicture(fan){
  // Retrieve a character roster by the MAL series ID, avoiding same-name characters from other series.

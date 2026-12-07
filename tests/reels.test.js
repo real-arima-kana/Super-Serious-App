@@ -29,3 +29,20 @@ import {visibleThreads,commentCount} from '../src/features/reels/comment-threads
 test('nested replies and creator likes are present and local replies do not alter catalog',()=>{assert.ok(DEMO_REELS.some(r=>r.comments.some(c=>c.likedByCreator)));assert.ok(DEMO_REELS.some(r=>r.comments.some(c=>c.replies.length)));const r=DEMO_REELS[0],s=createReelState(),parent=r.comments[0],before=commentCount(r,s);s.comments.push({text:'local reply',replyTo:parent.id});assert.equal(commentCount(r,s),before+1);assert.equal(visibleThreads(r,s)[0].replies.at(-1).text,'local reply');assert.ok(parent.replies.every(c=>c.text!=='local reply'));});
 test('music covers are stable and visually varied',()=>{assert.ok(new Set(DEMO_REELS.map(musicCover)).size>=25);for(const r of DEMO_REELS)assert.ok(musicCover(r).startsWith('<svg'));assert.equal(musicCover(DEMO_REELS[0]),musicCover(DEMO_REELS[0]));});
 test('verified official Re Zero portraits are selected directly',()=>{const emilia=FAN_ACCOUNTS.find(x=>x.user==='emilia_tan');assert.equal(officialPortrait(emilia),'https://re-zero-anime.jp/tv/assets/character/n/2a.webp');assert.ok(FAN_ACCOUNTS.filter(officialPortrait).length>=8);});
+
+import {createThreadView} from '../src/features/reels/thread-view.js';
+test('reply toggles and local additions preserve existing DOM rows and avatar objects',()=>{
+ class Element{constructor(){this.children=[];this.hidden=false;this.textContent='';}append(...children){this.children.push(...children);}setAttribute(name,value){this[name]=value;}}
+ const list=new Element(),rendered=[];const view=createThreadView(list,{node:()=>new Element(),renderRow(c){const row=new Element();row.avatar={};rendered.push(c.id);return row;}});
+ const data=[{id:'a',replies:[{id:'r1'}]},{id:'b',replies:[]}];view.sync(data);
+ const first=list.children[0].children[0],second=list.children[1].children[0],toggle=list.children[0].children[1],replies=list.children[0].children[2],avatar=first.avatar;
+ toggle.onclick();assert.equal(replies.hidden,false);const child=replies.children[0];toggle.onclick();assert.equal(replies.hidden,true);toggle.onclick();assert.equal(replies.children[0],child);
+ view.sync([{id:'a',replies:[{id:'r1'},{id:'r2'}]},{id:'b',replies:[]},{id:'c',replies:[]}]);
+ assert.equal(first,list.children[0].children[0]);assert.equal(second,list.children[1].children[0]);assert.equal(avatar,first.avatar);assert.deepEqual(rendered,['a','b','r1','r2','c']);assert.equal(replies.children.length,2);
+});
+test('all fan cameos are unique and occur in a minority of individual comments',()=>{
+ const fanNames=new Set(FAN_ACCOUNTS.map(f=>f.user)),all=DEMO_REELS.flatMap(r=>r.comments.flatMap(c=>[c,...c.replies])),fan=all.filter(c=>fanNames.has(c.user));
+ assert.equal(fan.length,60);assert.equal(new Set(fan.map(c=>c.user)).size,60);assert.equal(new Set(fan.map(c=>c.text.trim().toLowerCase())).size,60);assert.ok(fan.length/all.length<.05);
+ assert.ok(DEMO_REELS.every(r=>r.comments.filter(c=>fanNames.has(c.user)).length<=1));
+});
+test('six Kaguya-sama accounts prefer official character thumbnails',()=>{const cast=FAN_ACCOUNTS.filter(f=>f.series==='Kaguya-sama');assert.equal(cast.length,6);assert.equal(new Set(cast.map(officialPortrait)).size,6);assert.ok(cast.every(f=>officialPortrait(f).startsWith('https://kaguya.love/2nd/assets/img/chara/')));});

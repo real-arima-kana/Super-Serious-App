@@ -53,3 +53,7 @@ The feed is shuffled by Fisher–Yates once per mount (the same sequence survive
 ### Reels polish
 
 The comments sheet is viewport-wide, with seeded expandable replies, creator-liked markers, local reversible comment likes and local reply composition. Audio labels now have original varied SVG cover artwork (no music playback). The top-left control is a plus. More saturated palettes are applied to a subset of the existing scenes. Fictional anime accounts span ten series; eight Re:Zero profiles use verified official character thumbnails from https://re-zero-anime.jp/tv/character/ . Other character images are looked up by series and name via AniList or Jikan/MyAnimeList, with local fallback art and cached successful URLs. The providers are optional and external image availability is not guaranteed.
+
+### Final Reels cleanup
+
+Comment threads reconcile incrementally: existing rows and their loaded avatars remain mounted, collapsed replies are retained, and submitting a local reply appends only the new row. The comment panel holds a stable height. The 60 fan accounts now make one unique seeded cameo each, with no generic seeded replies attributed to them. The six Kaguya-sama accounts prefer thumbnails linked by the official season-two character page; live loading is optional and falls back to the character lookup and local artwork.
