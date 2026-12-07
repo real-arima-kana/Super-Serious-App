@@ -5,7 +5,7 @@ import {attachBrandExplosion} from './core/brand.js';
 // This is the only place that defines which apps are installed, and in what order.
 const registry=new FeatureRegistry()
  .register(lazyFeature({id:'soundboard',label:'Soundboard',load:()=>import('./features/soundboard/index.js').then(m=>({default:m.soundboard})),style:new URL('./features/soundboard/style.css',import.meta.url).href}))
- .register(lazyFeature({id:'placeholder',label:'Next app',load:()=>import('./features/placeholder/index.js'),style:new URL('./features/placeholder/style.css',import.meta.url).href}));
+ .register(lazyFeature({id:'reels',label:'Reels',load:()=>import('./features/reels/index.js'),style:new URL('./features/reels/style.css',import.meta.url).href}));
 const app=document.querySelector('#app');
 const header=document.createElement('header');header.className='app-header';
 const brand=document.createElement('h1');const brandButton=document.createElement('button');brandButton.type='button';brandButton.className='brand-button';brandButton.textContent='super serious app.';brand.append(brandButton);header.append(brand);attachBrandExplosion(brandButton);
