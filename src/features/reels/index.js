@@ -1,8 +1,10 @@
 import {dialog,notify} from '../../core/dom.js';
-import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments} from './model.js';
+import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap} from './model.js';
 import {reelArt} from './art.js';
+import {avatarMarkup} from './avatars.js';
 import {createImmersive} from './immersive.js';
 const icons={
+ repost:'<path d="m16 3 4 4-4 4M4 11V9a2 2 0 0 1 2-2h14M8 21l-4-4 4-4m12 0v2a2 2 0 0 1-2 2H4"/>',
  expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
  home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>',
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -21,6 +23,7 @@ function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 function svg(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';}
 function iconButton(name,label,cls='reel-icon'){const b=node('button',cls);b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=svg(name);return b;}
 function action(name,label,count){const b=iconButton(name,label,'reel-action');const value=node('span','reel-count',count==null?'':formatCount(count));if(count!=null)b.append(value);return {b,value};}
+function avatar(user,cls){const el=node('span',cls);el.innerHTML=avatarMarkup(user);el.setAttribute('aria-hidden','true');return el;}
 function pressed(button,value){button.setAttribute('aria-pressed',String(value));}
 export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
  root.classList.add('reels-page');setTheme('reels');
@@ -41,14 +44,25 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    const post=node('article','reel-post');post.dataset.reelId=reel.id;post.setAttribute('aria-label','Sample reel by '+reel.creator);
    const media=node('div','reel-media');media.innerHTML=reelArt(reel.art);post.append(media);
    const rail=node('div','reel-rail');
-   const like=action('heart','Like',reel.likes),comment=action('comment','Comments',displayedComments(reel,state)),share=action('share','Share',reel.shares),save=action('bookmark','Save'),more=action('more','More options');
+   const like=action('heart','Like',reel.likes),comment=action('comment','Comments',displayedComments(reel,state)),repost=action('repost','Repost',reel.reposts),share=action('share','Share',reel.shares),save=action('bookmark','Save'),more=action('more','More options');
    const audioCover=node('div','reel-audio-cover');audioCover.innerHTML=svg('music');audioCover.setAttribute('aria-hidden','true');
    function setLike(value){state.liked=value;pressed(like.b,value);like.b.setAttribute('aria-label',value?'Unlike':'Like');like.value.textContent=formatCount(displayedLikes(reel,state));if(value&&!matchMedia('(prefers-reduced-motion: reduce)').matches)like.b.animate?.([{transform:'scale(.9)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:210});}
    like.b.onclick=()=>setLike(!state.liked);pressed(like.b,false);
-   media.ondblclick=()=>setLike(true);
+   // Click-based recognition works for touch and mouse; a swipe produces no click.
+   let lastTap=null,burst=null;
+   media.onclick=e=>{
+     if(e.detail===0)return;
+     const tap={time:e.timeStamp,x:e.clientX,y:e.clientY};
+     if(!isDoubleTap(lastTap,tap)){lastTap=tap;return;}
+     lastTap=null;setLike(true);burst?.remove();
+     const heart=node('div','reel-heart-burst');heart.innerHTML=svg('heart');heart.setAttribute('aria-hidden','true');
+     burst=heart;post.append(heart);heart.addEventListener('animationend',()=>{heart.remove();if(burst===heart)burst=null;},{once:true});
+   };
+   repost.b.classList.add('reel-repost');pressed(repost.b,false);
+   repost.b.onclick=()=>{state.reposted=!state.reposted;pressed(repost.b,state.reposted);repost.b.setAttribute('aria-label',state.reposted?'Undo repost':'Repost');repost.value.textContent=formatCount(displayedReposts(reel,state));};
    comment.b.onclick=()=>{
      const {d,content,open}=sheet('Comments');d.classList.add('reels-comment-sheet');const list=node('div','reel-comments');
-     function redraw(){list.replaceChildren();for(const c of [...reel.comments,...state.comments.map(text=>({user:'You',text,time:'now',likes:0}))]){const row=node('div','reel-comment'),avatar=node('span','reel-comment-avatar',c.user[0].toUpperCase()),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');meta.append(node('strong','',c.user),node('span','',c.time));body.append(meta,node('p','',c.text),node('small','','Reply'));const heart=node('div','reel-comment-likes');heart.innerHTML=svg('heart');heart.append(node('small','',String(c.likes)));row.append(avatar,body,heart);list.append(row);}}
+     function redraw(){list.replaceChildren();for(const c of [...reel.comments,...state.comments.map(text=>({user:'You',text,time:'now',likes:0}))]){const row=node('div','reel-comment'),portrait=avatar(c.user,'reel-comment-avatar'),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');meta.append(node('strong','',c.user),node('span','',c.time));body.append(meta,node('p','',c.text),node('small','','Reply'));const heart=node('div','reel-comment-likes');heart.innerHTML=svg('heart');heart.append(node('small','',String(c.likes)));row.append(portrait,body,heart);list.append(row);}}
      const form=node('form','reel-comment-form'),input=node('input');input.type='text';input.placeholder='Add a comment…';input.maxLength=280;input.required=true;input.setAttribute('aria-label','Comment');const send=node('button','primary','Post');send.type='submit';form.append(input,send);
      form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;state.comments.push(value);input.value='';comment.value.textContent=formatCount(displayedComments(reel,state));redraw();};
      redraw();content.append(list,form);open();
@@ -56,14 +70,20 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    share.b.onclick=()=>{if(immersive.active){immersive.exit();return;}const {content,open}=sheet('Share');content.append(node('p','muted','Sharing will be available when real reels are added.'));open();};
    pressed(save.b,false);save.b.onclick=()=>{state.saved=!state.saved;pressed(save.b,state.saved);save.b.setAttribute('aria-label',state.saved?'Unsave':'Save');notify(state.saved?'Saved for this session.':'Removed from saved.');};
    more.b.onclick=()=>{const {content,open}=sheet('Reel options');const option=node('button','secondary',state.saved?'Remove from saved':'Save reel');option.type='button';option.onclick=()=>{save.b.click();currentDialog?.close();};content.append(option,node('p','muted','Sample reel · no video attached'));open();};
-   rail.append(like.b,comment.b,share.b,save.b,more.b,audioCover);post.append(rail);
+   rail.append(like.b,comment.b,repost.b,share.b,save.b,more.b,audioCover);post.append(rail);
    const details=node('div','reel-details'),creator=node('div','reel-creator');
-   const avatar=node('span','reel-avatar',reel.initial);avatar.setAttribute('aria-hidden','true');
+   const portrait=avatar(reel.creator,'reel-avatar');
    const name=node('strong','reel-username',reel.creator);const follow=node('button','reel-follow','Follow');follow.type='button';pressed(follow,false);
    follow.onclick=()=>{state.following=!state.following;pressed(follow,state.following);follow.textContent=state.following?'Following':'Follow';};
-   creator.append(avatar,name,follow);const caption=node('p','reel-caption',reel.caption);const audio=node('div','reel-audio');audio.innerHTML=svg('music');audio.append(node('span','',reel.creator+' · '+reel.audio));details.append(creator,caption,audio);post.append(details);
+   creator.append(portrait,name,follow);const caption=node('p','reel-caption',reel.caption);const audio=node('div','reel-audio');audio.innerHTML=svg('music');audio.append(node('span','',reel.creator+' · '+reel.audio));details.append(creator,caption,audio);post.append(details);
    return post;
  }
  feed.append(...DEMO_REELS.map(renderReel));
- return ()=>{immersive.dispose();if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
+ // Pause offscreen animations and respect reduced motion; moving the feed into
+ // the immersive dialog keeps the same SVG elements and interaction state.
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),visible=new Set(),scenes=[...feed.querySelectorAll('.reel-still')];
+ function syncMotion(){for(const scene of scenes){if(!motion.matches&&!document.hidden&&visible.has(scene))scene.unpauseAnimations?.();else scene.pauseAnimations?.();}}
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting&&e.intersectionRatio>.5)visible.add(e.target);else visible.delete(e.target);}syncMotion();},{threshold:[0,.5,1]}):null;
+ for(const scene of scenes){if(observer)observer.observe(scene);else visible.add(scene);}syncMotion();motion.addEventListener?.('change',syncMotion);document.addEventListener('visibilitychange',syncMotion);
+ return ()=>{observer?.disconnect();motion.removeEventListener?.('change',syncMotion);document.removeEventListener('visibilitychange',syncMotion);immersive.dispose();if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
 }};

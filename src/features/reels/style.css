@@ -81,3 +81,18 @@
 .reels-comment-sheet .reel-comment-form input{background:#171717;border-color:#414141;color:#fff}
 .reels-comment-sheet .reel-comment-form .primary{background:transparent;color:#ff9b50;padding:7px}
 @media(max-height:500px){.reels-full-view .reel-rail{gap:0}.reels-full-view .reel-action svg{width:21px;height:21px}.reels-full-view .reels-bottom-nav .reel-icon{min-height:34px}.reels-full-view .reel-details{bottom:8px}}
+
+/* Local profile illustrations and touch double-tap feedback. */
+.reels-page .reel-avatar,.reels-comment-sheet .reel-comment-avatar{overflow:hidden;border-radius:50%;border:0}
+.reels-page .reel-avatar svg,.reels-comment-sheet .reel-comment-avatar svg{display:block;width:100%;height:100%}
+.reels-page .reel-media{touch-action:manipulation}
+.reels-page .reel-heart-burst{position:absolute;left:50%;top:50%;width:92px;height:92px;z-index:3;pointer-events:none;color:#fff;filter:drop-shadow(0 3px 10px #0005);animation:reel-heart-pop .8s cubic-bezier(.2,.7,.3,1) both}
+.reels-page .reel-heart-burst svg{width:100%;height:100%;fill:currentColor;stroke:currentColor}
+@keyframes reel-heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(-12deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.16) rotate(-8deg)}35%,65%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-62%) scale(.85)}}
+.reels-page .reel-repost[aria-pressed=true] svg{fill:none;stroke:#63d995}
+.reels-page .reel-repost[aria-pressed=true] .reel-count{color:#63d995}
+.reels-page .reel-rail{gap:clamp(1px,1dvh,10px)}
+.reels-full-view .reel-rail{gap:clamp(2px,1.1dvh,11px)}
+@media(max-height:580px){.reels-page .reel-rail{gap:0}.reels-page .reel-action{min-height:32px;padding:2px}.reels-page .reel-action svg{width:22px;height:22px}.reels-page .reel-audio-cover{display:none}}
+@media(prefers-reduced-motion:reduce){.reels-page .reel-heart-burst{animation:reel-heart-still .45s linear both!important;animation-duration:.45s!important}}
+@keyframes reel-heart-still{0%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
