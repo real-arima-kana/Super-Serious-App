@@ -1,4 +1,5 @@
 import {MIXED_REELS} from './extra-feed.js';
+import {addFanComments} from './profiles.js';
 // Fictional offline feed; no real accounts or external data.
 export const DEMO_REELS=Object.freeze([
   {
@@ -913,7 +914,7 @@ export const DEMO_REELS=Object.freeze([
       ]
     ]
   }
-,...MIXED_REELS].map(r=>Object.freeze({...r,comments:Object.freeze(r.comments.map(([user,text,time,likes])=>Object.freeze({user,text,time,likes})))})));
+,...MIXED_REELS].map((r,i)=>Object.freeze({...r,comments:Object.freeze(addFanComments(r,i).map(([user,text,time,likes])=>Object.freeze({user,text,time,likes})))})));
 export function formatCount(value){
  const n=Math.max(0,Math.floor(Number(value)||0));
  if(n>=1000000)return (n/1000000).toFixed(1).replace(/\.0$/,'')+'M';
@@ -928,3 +929,6 @@ export function feedIndex(scrollTop,height,count){return height>0&&count>0?Math.
 
 export function displayedReposts(reel,state){return reel.reposts+(state.reposted?1:0);}
 export function isDoubleTap(previous,next){return !!previous&&next.time>=previous.time&&next.time-previous.time<=320&&Math.hypot(next.x-previous.x,next.y-previous.y)<=40;}
+
+// Fisher–Yates: fresh mount gets a random order; full-screen moves the same feed.
+export function shuffleReels(items,random=Math.random){const result=items.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}

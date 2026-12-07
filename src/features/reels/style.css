@@ -99,3 +99,5 @@
 
 /* The feed retains fixed-height snap targets; distant controls can skip layout/paint. */
 .reels-page .reel-post{content-visibility:auto;contain-intrinsic-size:auto 600px}
+
+.reels-page .reel-avatar .reel-profile-photo,.reels-comment-sheet .reel-comment-avatar .reel-profile-photo{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}

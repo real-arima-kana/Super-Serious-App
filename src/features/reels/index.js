@@ -1,7 +1,7 @@
 import {dialog,notify} from '../../core/dom.js';
-import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap} from './model.js';
+import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap,shuffleReels} from './model.js';
 import {createMediaWindow} from './media-window.js';
-import {avatarMarkup} from './avatars.js';
+import {attachAvatar,releaseAvatars} from './avatars.js';
 import {createImmersive} from './immersive.js';
 const icons={
  repost:'<path d="m16 3 4 4-4 4M4 11V9a2 2 0 0 1 2-2h14M8 21l-4-4 4-4m12 0v2a2 2 0 0 1-2 2H4"/>',
@@ -23,11 +23,12 @@ function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 function svg(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';}
 function iconButton(name,label,cls='reel-icon'){const b=node('button',cls);b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=svg(name);return b;}
 function action(name,label,count){const b=iconButton(name,label,'reel-action');const value=node('span','reel-count',count==null?'':formatCount(count));if(count!=null)b.append(value);return {b,value};}
-function avatar(user,cls){const el=node('span',cls);el.innerHTML=avatarMarkup(user);el.setAttribute('aria-hidden','true');return el;}
+function avatar(user,cls){const el=node('span',cls);attachAvatar(el,user);el.setAttribute('aria-hidden','true');return el;}
 function pressed(button,value){button.setAttribute('aria-pressed',String(value));}
 export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
  root.classList.add('reels-page');setTheme('reels');
- const states=new Map(DEMO_REELS.map(r=>[r.id,createReelState()]));
+ const reels=shuffleReels(DEMO_REELS);
+ const states=new Map(reels.map(r=>[r.id,createReelState()]));
  const feed=node('section','reels-feed');feed.setAttribute('aria-label','Sample reels');feed.tabIndex=0;
  const top=node('header','reels-top');const heading=node('h2','','Reels');const camera=iconButton('camera','Create reel');
  camera.onclick=()=>notify('Video creation is not available in this preview.');
@@ -38,7 +39,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
  for(const [name,label] of navItems){const item=iconButton(name,label);if(name==='video')item.setAttribute('aria-current','page');item.onclick=()=>{if(name!=='video')notify(label+' is not available in this preview.');};nav.append(item);}
  const immersive=createImmersive(root,feed,top,nav,{beforeExit(){if(currentDialog?.open)currentDialog.close();}});
  expand.onclick=()=>immersive.enter();
- function sheet(title){if(currentDialog?.open)currentDialog.close();const s=dialog(title);currentDialog=s.d;s.d.classList.add('reels-sheet');s.d.addEventListener('close',()=>{if(currentDialog===s.d)currentDialog=null;},{once:true});return s;}
+ function sheet(title){if(currentDialog?.open)currentDialog.close();const s=dialog(title);currentDialog=s.d;s.d.classList.add('reels-sheet');s.d.addEventListener('close',()=>{releaseAvatars(s.d);if(currentDialog===s.d)currentDialog=null;},{once:true});return s;}
  function renderReel(reel){
    const state=states.get(reel.id);
    const post=node('article','reel-post');post.dataset.reelId=reel.id;post.setAttribute('aria-label','Sample reel by '+reel.creator);
@@ -62,7 +63,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    repost.b.onclick=()=>{state.reposted=!state.reposted;pressed(repost.b,state.reposted);repost.b.setAttribute('aria-label',state.reposted?'Undo repost':'Repost');repost.value.textContent=formatCount(displayedReposts(reel,state));};
    comment.b.onclick=()=>{
      const {d,content,open}=sheet('Comments');d.classList.add('reels-comment-sheet');const list=node('div','reel-comments');
-     function redraw(){list.replaceChildren();for(const c of [...reel.comments,...state.comments.map(text=>({user:'You',text,time:'now',likes:0}))]){const row=node('div','reel-comment'),portrait=avatar(c.user,'reel-comment-avatar'),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');meta.append(node('strong','',c.user),node('span','',c.time));body.append(meta,node('p','',c.text),node('small','','Reply'));const heart=node('div','reel-comment-likes');heart.innerHTML=svg('heart');heart.append(node('small','',String(c.likes)));row.append(portrait,body,heart);list.append(row);}}
+     function redraw(){releaseAvatars(list);list.replaceChildren();for(const c of [...reel.comments,...state.comments.map(text=>({user:'You',text,time:'now',likes:0}))]){const row=node('div','reel-comment'),portrait=avatar(c.user,'reel-comment-avatar'),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');meta.append(node('strong','',c.user),node('span','',c.time));body.append(meta,node('p','',c.text),node('small','','Reply'));const heart=node('div','reel-comment-likes');heart.innerHTML=svg('heart');heart.append(node('small','',String(c.likes)));row.append(portrait,body,heart);list.append(row);}}
      const form=node('form','reel-comment-form'),input=node('input');input.type='text';input.placeholder='Add a comment…';input.maxLength=280;input.required=true;input.setAttribute('aria-label','Comment');const send=node('button','primary','Post');send.type='submit';form.append(input,send);
      form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;state.comments.push(value);input.value='';comment.value.textContent=formatCount(displayedComments(reel,state));redraw();};
      redraw();content.append(list,form);open();
@@ -78,7 +79,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    creator.append(portrait,name,follow);const caption=node('p','reel-caption',reel.caption);const audio=node('div','reel-audio');audio.innerHTML=svg('music');audio.append(node('span','',reel.creator+' · '+reel.audio));details.append(creator,caption,audio);post.append(details);
    return post;
  }
- feed.append(...DEMO_REELS.map(renderReel));
- const disposeMedia=createMediaWindow(feed,DEMO_REELS);
- return ()=>{disposeMedia();immersive.dispose();if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
+ feed.append(...reels.map(renderReel));
+ const disposeMedia=createMediaWindow(feed,reels);
+ return ()=>{disposeMedia();immersive.dispose();releaseAvatars(root);if(currentDialog?.open)currentDialog.close();root.classList.remove('reels-page');root.replaceChildren();};
 }};

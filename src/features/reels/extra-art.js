@@ -1,3 +1,4 @@
+import {editedCutout,editOrdinary,ordinaryMotion} from './editing-styles.js';
 // Original local vector assets, also rasterized into opaque PNG cutouts on demand.
 const shapes={
  banana:'<path d="M23 32Q37 112 113 97q15-5 25-18-11 38-49 44Q29 129 18 52Z" fill="#efc840" stroke="#a47b26" stroke-width="3"/><path d="m22 34-5-9 9-5 7 15m103 46 10-7 2 8-11 7" fill="#766140"/><path d="M31 54q15 58 81 52" fill="none" stroke="#ffe68b" stroke-width="5"/>',
@@ -69,15 +70,9 @@ export function extraArt(reel){
  const {kind,object,setting,id,caption}=reel,h=hash(id),shape=shapes[object];
  if(!shape)throw Error('Unknown object '+object);
  if(kind==='cutout'){
-   const color=backgrounds[setting], source=dataSvg(cutoutSource(object)),dur=3+h%5;
-   const text=caption.split(' '),lines=[];let line='';for(const word of text){if((line+' '+word).length>24&&line){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
-   const heading=lines.map((t,i)=>'<text x="180" y="'+(145+i*24)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="white" stroke="black" stroke-width="2.5" paint-order="stroke">'+esc(t)+'</text>').join('');
-   const back=setting==='space'?Array.from({length:30},(_,i)=>'<circle cx="'+((i*83+h)%360)+'" cy="'+((i*131+h)%640)+'" r="'+(1+i%3)+'" fill="#fff" opacity=".8"/>').join(''):setting==='sky'?'<g fill="#fff" opacity=".85"><ellipse cx="60" cy="232" rx="72" ry="28"/><ellipse cx="302" cy="411" rx="88" ry="27"/></g>':'';
-   const move=['0 0;80 -40;-45 35;30 -90;0 0','-35 35;60 10;0 -65;-65 10;-35 35','0 -40;0 65;35 0;-20 -65;0 -40','-80 0;45 0;75 30;-30 -45;-80 0'][h%4];
-   const scale=['1;1.4;.7;1.15;1','1;.8;1.35;.55;1','1;1.5;1.5;.65;1','1;.6;1.1;1.4;1'][h%4];
-   const turn=['0;40;-35;180;360','0;-90;45;10;0','0;180;270;300;360','0;20;-60;100;0'][h%4];
+   const source=dataSvg(cutoutSource(object));
    const image='<image data-cutout="'+object+'" href="'+source+'" x="-90" y="-90" width="180" height="180"/>';
-   return wrap('<rect width="360" height="640" fill="'+color+'"/>'+back+heading+'<g transform="translate(180 340)"><g>'+anim('translate',move,dur)+'<g>'+anim('rotate',turn,dur)+'<g>'+anim('scale',scale,dur)+' '+image+'</g></g></g></g>');
+   return wrap(editedCutout(reel,image));
  }
  const [wall,table,light]=settings[setting],x=76+h%48,y=260+h%42,angle=h%21-10,s=.85+(h%25)/100;
  let room='<rect width="360" height="640" fill="'+wall+'"/><path d="M0 255 360 222V640H0Z" fill="'+table+'"/><path d="M0 258 360 225" stroke="'+light+'" stroke-width="7"/>';
@@ -87,15 +82,9 @@ export function extraArt(reel){
  else if(setting==='wall')room='<rect width="360" height="640" fill="'+wall+'"/><path d="M0 525h360v115H0Z" fill="'+table+'"/><path d="M0 525h360" stroke="'+light+'" stroke-width="12"/>';
  else room+='<path d="M0 340 360 306M0 480 360 446" stroke="#51483b" opacity=".14" fill="none" stroke-width="2"/>';
  room+='<ellipse cx="'+(x+80*s)+'" cy="'+(y+148*s)+'" rx="'+(65*s)+'" ry="18" fill="#292722" opacity=".22"/>';
- const modes={ball:'translate',paper:'rotate',leaf:'rotate',plug:'rotate',bottle:'rotate',remote:'translate',coin:'scale',sock:'translate',doorstop:'translate',sponge:'scale',toast:'translate',key:'rotate',brush:'rotate',tin:'rotate',tissue:'rotate',bucket:'rotate',apple:'translate',tape:'rotate',broom:'rotate',soap:'translate',envelope:'rotate',cone:'rotate',fan:'rotate',potato:'rotate',hanger:'rotate',ruler:'translate',plate:'rotate',cushion:'scale',clock:'rotate',wateringcan:'rotate',mouse:'translate',mug:'rotate'};
- const mode=modes[object]||motion[h%3];
- let movement='';
- if(kind==='motion'){
-   const d=4+h%5;
-   movement=mode==='translate'?anim('translate','0 0;0 0;'+(12+h%23)+' 2;'+(12+h%23)+' 2;0 0',d):mode==='scale'?anim('scale','1 1;1 1;.94 1.06;.94 1.06;1 1',d):anim('rotate','0 80 80;0 80 80;'+(8+h%20)+' 80 80;'+(8+h%20)+' 80 80;0 80 80',d);
- }
+ const movement=kind==='motion'?ordinaryMotion(object,h):'';
  const objectMarkup='<g transform="translate('+x+' '+y+') scale('+s+') rotate('+angle+' 80 80)"><g>'+movement+shape+'</g></g>';
- return wrap(room+objectMarkup+'<rect x="0" y="0" width="360" height="640" fill="#211e19" opacity=".035"/>');
+ return wrap(editOrdinary(reel,room,objectMarkup)+'<rect x="0" y="0" width="360" height="640" fill="#211e19" opacity=".035"/>');
 }
 // Convert the checkerboard plus object into an actual opaque PNG at runtime.
 // Only nearby reels request this. The vector fallback remains visible if rasterizing fails.
