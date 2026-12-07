@@ -1,5 +1,6 @@
 import {MIXED_REELS} from './extra-feed.js';
 import {addFanComments} from './profiles.js';
+import {seedThread,commentCount} from './comment-threads.js';
 // Fictional offline feed; no real accounts or external data.
 export const DEMO_REELS=Object.freeze([
   {
@@ -914,17 +915,17 @@ export const DEMO_REELS=Object.freeze([
       ]
     ]
   }
-,...MIXED_REELS].map((r,i)=>Object.freeze({...r,comments:Object.freeze(addFanComments(r,i).map(([user,text,time,likes])=>Object.freeze({user,text,time,likes})))})));
+,...MIXED_REELS].map((r,i)=>Object.freeze({...r,comments:Object.freeze(seedThread(r,addFanComments(r,i),i))})));
 export function formatCount(value){
  const n=Math.max(0,Math.floor(Number(value)||0));
  if(n>=1000000)return (n/1000000).toFixed(1).replace(/\.0$/,'')+'M';
  if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,'')+'K';
  return String(n);
 }
-export function createReelState(){return {liked:false,saved:false,following:false,reposted:false,comments:[]};}
+export function createReelState(){return {liked:false,saved:false,following:false,reposted:false,comments:[],commentLikes:new Set()};}
 export function displayedLikes(reel,state){return reel.likes+(state.liked?1:0);}
 
-export function displayedComments(reel,state){return reel.comments.length+state.comments.length;}
+export function displayedComments(reel,state){return commentCount(reel,state);}
 export function feedIndex(scrollTop,height,count){return height>0&&count>0?Math.max(0,Math.min(count-1,Math.round(scrollTop/height))):0;}
 
 export function displayedReposts(reel,state){return reel.reposts+(state.reposted?1:0);}

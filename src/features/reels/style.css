@@ -101,3 +101,29 @@
 .reels-page .reel-post{content-visibility:auto;contain-intrinsic-size:auto 600px}
 
 .reels-page .reel-avatar .reel-profile-photo,.reels-comment-sheet .reel-comment-avatar .reel-profile-photo{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+
+/* Edge-to-edge modal, without affecting any soundboard dialog. */
+.sheet.reels-sheet.reels-comment-sheet{inset:auto 0 0;width:100%;max-width:none;max-height:78dvh;margin:0;border:0;border-radius:20px 20px 0 0;padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;background:#242424;color:#fff}
+.reels-comment-sheet[open]{animation:reel-sheet-rise .2s ease-out}
+@keyframes reel-sheet-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.reels-comment-sheet .sheet-content{min-height:0;gap:7px}
+.reels-comment-sheet .reel-comments{max-height:55dvh;overscroll-behavior:contain;padding-bottom:10px}
+.reels-comment-sheet .reel-comment-likes{border:0;background:none;cursor:pointer;touch-action:manipulation}
+.reels-comment-sheet .reel-comment-likes[aria-pressed=true] svg{fill:#ff3040;stroke:#ff3040}
+.reels-comment-sheet .reel-comment-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#aaa;font-size:11px}
+.reels-comment-sheet .reel-comment-actions button{padding:3px 0;font-size:11px;color:#aaa;font-weight:600}
+.reels-comment-sheet .reel-creator-liked{display:inline-flex;align-items:center;gap:4px;position:relative;font-size:10px;color:#aaa}
+.reels-comment-sheet .reel-creator-liked .reel-creator-mini{width:15px;height:15px;flex-basis:15px}
+.reels-comment-sheet .reel-creator-heart{position:absolute;left:9px;top:7px;width:10px;height:10px;color:#ff3040}
+.reels-comment-sheet .reel-creator-heart svg{width:10px;height:10px;fill:#ff3040;stroke:#ff3040}
+.reels-comment-sheet .reel-creator-liked>span:last-child{margin-left:4px}
+.reels-comment-sheet .reel-view-replies{display:block;margin:7px 0 0 43px;padding:4px 0;color:#aaa;font-size:12px;font-weight:600;text-align:left}
+.reels-comment-sheet .reel-view-replies::before{content:'';display:inline-block;width:24px;height:1px;background:#777;margin-right:8px;vertical-align:middle}
+.reels-comment-sheet .reel-comment-replies{margin:12px 0 0 43px;display:flex;flex-direction:column;gap:13px}
+.reels-comment-sheet .reel-comment-replies .reel-comment-avatar:not(.reel-creator-mini){width:27px;height:27px;flex-basis:27px}
+.reels-comment-sheet .reel-reply-target{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#aaa;background:#303030;padding:4px 10px;border-radius:8px}
+.reels-comment-sheet .reel-reply-target button{font-size:20px;padding:0 4px}
+.reels-comment-sheet .reel-comment-form{flex-shrink:0}
+.reels-page .reel-audio-cover{overflow:hidden;padding:0;background:transparent}
+.reels-page .reel-audio-cover svg{width:100%;height:100%;display:block}
+.reels-page .reels-create-top svg{width:29px;height:29px}

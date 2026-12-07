@@ -25,7 +25,42 @@ const cast=[
  ['ai.hoshino_fan','Oshi no Ko',52034,'Hoshino, Ai','#5d4f94','#e46eb1',['This is kind of cute ☆','I love the dedication!!','What a unique little performance.','A little mystery makes it more interesting!']],
  ['kana_arima_fan','Oshi no Ko',52034,'Arima, Kana','#b95265','#e5b1b7',['I could direct this better in five minutes.','The timing is actually not bad.','Who approved the lighting?','I did not expect to sit through that.']],
  ['ruby.hoshi','Oshi no Ko',52034,'Hoshino, Ruby','#f0d49b','#e97da4',['this needs to go viral somehow','the editing is giving underground idol','wait i kind of love it','sending this to Aqua']],
- ['aqua.hoshino_','Oshi no Ko',52034,'Hoshino, Aquamarine','#e1ca83','#679ac3',['I do not see what the point is.','The framing is deliberate, I think.','I am not reposting this.','There is probably no deeper meaning.']]
+ ['aqua.hoshino_','Oshi no Ko',52034,'Hoshino, Aquamarine','#e1ca83','#679ac3',['I do not see what the point is.','The framing is deliberate, I think.','I am not reposting this.','There is probably no deeper meaning.']],
+ ["roswaal.longvowels","Re:Zero",31240,"Mathers, Roswaal L.","#3c57a6","#d45265",["How very interesting, indeeeed.","The timing is quite deliberate."]],
+ ["reinhard.astrea","Re:Zero",31240,"van Astrea, Reinhard","#be5640","#3269ab",["I am glad nobody was injured.","I could help move it if needed."]],
+ ["otto.merchant","Re:Zero",31240,"Suwen, Otto","#a59f85","#559579",["What exactly is the business model here?","I am not transporting that for free."]],
+ ["felt.royal","Re:Zero",31240,"Felt","#e9c35a","#bc4f49",["how much is that worth","i could sell that"]],
+ ["hayasaka.ai","Kaguya-sama",37999,"Hayasaka, Ai","#f3cb73","#4c8eb3",["I am not explaining this to Kaguya-sama.","This is what my break looks like."]],
+ ["miko.rules","Kaguya-sama",37999,"Iino, Miko","#896c55","#c79d8e",["Is posting this during class permitted?","The comments need moderation."]],
+ ["ochaco.zero","My Hero Academia",31964,"Uraraka, Ochako","#885b40","#e29bb2",["I could make it float for you!","this is surprisingly cute"]],
+ ["iida.classrep","My Hero Academia",31964,"Iida, Tenya","#26364b","#6e94be",["Please operate the equipment responsibly.","This is not an appropriate use of study time."]],
+ ["allmight.smile","My Hero Academia",31964,"All Might","#ecc14b","#3363b6",["A small but admirable achievement!","Excellent dedication, young person!"]],
+ ["reo.mikage","Blue Lock",49596,"Mikage, Reo","#8861b2","#9d86d2",["Nagi would watch this instead of training.","I could probably buy the whole set."]],
+ ["rin.itoshi","Blue Lock",49596,"Itoshi, Rin","#344349","#577e74",["lukewarm","not worth analysing"]],
+ ["chigiri.44","Blue Lock",49596,"Chigiri, Hyouma","#d45c83","#dca0b1",["could have been faster","the timing is decent"]],
+ ["darkness.knight","KonoSuba",30831,"Lalatina, Dustiness Ford","#e9ca6a","#bb8a42",["I volunteered to stand there for the entire recording.","A rather demanding task."]],
+ ["yun_yun.please","KonoSuba",30831,"Yunyun","#644252","#c96375",["Can I join the next one?","I liked it! Does anyone want to be friends?"]],
+ ["yami.captain","Black Clover",34572,"Sukehiro, Yami","#343134","#76857b",["surpass your limits and move it again","I'm on my break"]],
+ ["luck.voltia","Black Clover",34572,"Voltia, Luck","#e9c866","#75a4c4",["can I fight it","looks like a warm up"]],
+ ["akane.kurokawa","Oshi no Ko",52034,"Kurokawa, Akane","#7c91ba","#b89ac5",["The creator probably intended this as a visual joke.","I watched the original three times to understand it."]],
+ ["memcho.fan","Oshi no Ko",52034,"MEM-cho","#f1d16b","#e28eb6",["this has no business doing numbers","the algorithm is wild today"]],
+ ["bocchi.guitarhero","Bocchi the Rock!",47917,"Gotou, Hitori","#f3a7d8","#e991c2",["I would probably watch this in silence.","I accidentally liked this and now I have to move countries."]],
+ ["nijika.drums","Bocchi the Rock!",47917,"Ijichi, Nijika","#efd068","#d5a34c",["Bocchi-chan sent me this at 2am.","The timing is actually pretty good!"]],
+ ["ryo.bass","Bocchi the Rock!",47917,"Yamada, Ryou","#5667ae","#9ba9df",["financially irresponsible editing","I would sell my bass to fund the sequel"]],
+ ["kita.ikuyo","Bocchi the Rock!",47917,"Kita, Ikuyo","#e66b67","#f4a966",["this is weirdly cute!!","we should totally make this trend"]],
+ ["seika.starry","Bocchi the Rock!",47917,"Ijichi, Seika","#d9bd79","#947c5b",["Nijika, get back to practice.","The lighting is fine."]],
+ ["ayanokoji.room","Classroom of the Elite",35507,"Ayanokouji, Kiyotaka","#75604a","#a4a6a9",["People react predictably to ordinary things.","There is no need to intervene."]],
+ ["suzune.classroom","Classroom of the Elite",35507,"Horikita, Suzune","#35323e","#b18a9d",["The execution is inefficient.","There was no need to record this."]],
+ ["kei.karuizawa","Classroom of the Elite",35507,"Karuizawa, Kei","#eac97e","#eb9eaf",["why did you send me this","this is actually kind of funny"]],
+ ["ryuen.classc","Classroom of the Elite",35507,"Ryuuen, Kakeru","#905c61","#5b4555",["So this is what class D does all day.","interesting"]],
+ ["kushida.kikyo","Classroom of the Elite",35507,"Kushida, Kikyou","#c5a478","#e1c4af",["I love how creative everyone is!","I sent this to the group chat ♡"]],
+ ["gojo.sixeyes","Jujutsu Kaisen",40748,"Gojou, Satoru","#eef2fc","#88bff4",["This object has limitless potential.","Strongest reel today."]],
+ ["megumi.shadows","Jujutsu Kaisen",40748,"Fushiguro, Megumi","#273345","#7b90a3",["This feels unnecessary.","Why did Itadori send me this?"]],
+ ["yuji.mainchar","Jujutsu Kaisen",40748,"Itadori, Yuuji","#d99787","#d66c59",["okay that was actually kind of fun","this is weirdly wholesome"]],
+ ["nobara.hammer","Jujutsu Kaisen",40748,"Kugisaki, Nobara","#a06b49","#d6a17d",["Finally something with attitude.","It needed better lighting."]],
+ ["nanami.overtime","Jujutsu Kaisen",40748,"Nanami, Kento","#d9bc77","#637a91",["This should have been an email.","I am not watching this after six."]],
+ ["maki.zenin","Jujutsu Kaisen",40748,"Zenin, Maki","#314a42","#75a28f",["The technique needs work.","Just pick it up normally."]],
+ ["panda.jujutsu","Jujutsu Kaisen",40748,"Panda","#dedede","#55575d",["panda approves","I have no further comments."]]
 ];
 export const FAN_ACCOUNTS=Object.freeze(cast.map(([user,series,animeId,character,hair,accent,lines])=>Object.freeze({user,series,animeId,character,hair,accent,lines:Object.freeze(lines)})));
 const fans=new Map(FAN_ACCOUNTS.map(p=>[p.user,p]));
@@ -41,10 +76,10 @@ export function profileSpec(user){
 }
 export function addFanComments(reel,index){
  // Most threads receive one or two occasional fan-account replies, not a takeover.
- if(index%5===4)return reel.comments;
- const count=index%3===0?2:1;
+ if(index>=FAN_ACCOUNTS.length&&index%5===4)return reel.comments;
+ const count=index%4===0?3:index%3===0?2:1;
  const additions=Array.from({length:count},(_,j)=>{
-   const fan=FAN_ACCOUNTS[(index*7+j*11)%FAN_ACCOUNTS.length];
+   const fan=FAN_ACCOUNTS[(index+j*23)%FAN_ACCOUNTS.length];
    const msg=fan.lines[Math.floor(index/3+j*2)%fan.lines.length];
    return [fan.user,msg,['3h','42m','1d','15m'][index%4],(index*17+j*9)%29];
  });
@@ -63,7 +98,32 @@ const requests=new Map();let queue=Promise.resolve(),lastRequest=0;
 function seriesCharacters(id){
  const prior=requests.get(id);if(prior&&(!prior.failed||Date.now()-prior.failed<60000))return prior.promise;
  const entry={failed:0,promise:null};
- entry.promise=queue.then(async()=>{const delay=Math.max(0,450-(Date.now()-lastRequest));if(delay)await new Promise(r=>setTimeout(r,delay));lastRequest=Date.now();const response=await fetch('https://api.jikan.moe/v4/anime/'+id+'/characters',{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined,referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Character lookup unavailable');const body=await response.json();return body.data;}).catch(()=>{entry.failed=Date.now();return [];});
+ entry.promise=queue.then(async()=>{const delay=Math.max(0,1000-(Date.now()-lastRequest));if(delay)await new Promise(r=>setTimeout(r,delay));lastRequest=Date.now();const response=await fetch('https://api.jikan.moe/v4/anime/'+id+'/characters',{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined,referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Character lookup unavailable');const body=await response.json();return body.data;}).catch(()=>{entry.failed=Date.now();return [];});
  requests.set(id,entry);queue=entry.promise.then(()=>{});return entry.promise;
 }
-export function animePicture(fan){return seriesCharacters(fan.animeId).then(rows=>findCharacterPicture(rows,fan.character));}
+// Verified thumbnails from the official Re:Zero character page.
+const directPortraits={
+ 'subaru.natsuki_':'1c','emilia_tan':'2a','rem.ram_maid':'4c','ram.roswaal':'5c','beako.library':'6a','roswaal.longvowels':'7b','reinhard.astrea':'9b','otto.merchant':'21'
+};
+export function officialPortrait(fan){const key=directPortraits[fan.user];return key?'https://re-zero-anime.jp/tv/assets/character/n/'+key+'.webp':null;}
+const aniListCache=new Map();
+async function aniListPicture(fan){
+ // Retrieve a character roster by the MAL series ID, avoiding same-name characters from other series.
+ if(!aniListCache.has(fan.animeId)){
+   const query='query($id:Int){Media(idMal:$id,type:ANIME){characters(page:1,perPage:50,sort:ROLE){nodes{name{full alternative} image{large medium}}}}}';
+   const promise=fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{id:fan.animeId}}),signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined,referrerPolicy:'no-referrer'}).then(async r=>{if(!r.ok)throw Error('AniList unavailable');const body=await r.json();return body.data?.Media?.characters?.nodes||[];}).catch(()=>{aniListCache.delete(fan.animeId);return [];});
+   aniListCache.set(fan.animeId,promise);
+ }
+ const rows=await aniListCache.get(fan.animeId),names=variants(fan.character);
+ for(const row of rows){const alternatives=[row.name?.full,...(row.name?.alternative||[])].filter(Boolean);if(alternatives.some(n=>variants(n).some(v=>names.includes(v)))){const url=row.image?.large||row.image?.medium;try{const u=new URL(url);if(u.protocol==='https:'&&u.hostname==='s4.anilist.co')return u.href;}catch{}}}
+ return null;
+}
+export async function animePicture(fan,{skipOfficial=false}={}){
+ const direct=officialPortrait(fan);if(direct&&!skipOfficial)return direct;
+ const key='ssa-anime-portrait-v2:'+fan.user;let cached=null;
+ try{cached=localStorage.getItem(key);if(cached){const u=new URL(cached);if(u.protocol==='https:'&&['cdn.myanimelist.net','s4.anilist.co'].includes(u.hostname))return cached;}}catch{}
+ // Two independent sources for real character art. The local drawing is only a fallback.
+ const url=await aniListPicture(fan)||findCharacterPicture(await seriesCharacters(fan.animeId),fan.character);
+ if(url)try{localStorage.setItem(key,url);}catch{}
+ return url;
+}

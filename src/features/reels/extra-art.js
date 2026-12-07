@@ -74,7 +74,8 @@ export function extraArt(reel){
    const image='<image data-cutout="'+object+'" href="'+source+'" x="-90" y="-90" width="180" height="180"/>';
    return wrap(editedCutout(reel,image));
  }
- const [wall,table,light]=settings[setting],x=76+h%48,y=260+h%42,angle=h%21-10,s=.85+(h%25)/100;
+ const vivid={desk:['#93bdd2','#d08c5c','#f2d4a6'],kitchen:['#e9c469','#ca705c','#fff1ce'],bathroom:['#87d2d9','#4f92ad','#def6f5'],pavement:['#e4ba9a','#ae746b','#f7caa8'],hall:['#a6b1d7','#a98268','#e6c7ec'],sofa:['#d8aac4','#507c8a','#f0c1a9'],wall:['#b6c9f1','#7e81b0','#e8d4fb'],shelf:['#f2cd86','#a76e56','#f8dfb2'],garden:['#8bcf82','#aa885c','#d6e8a0']};
+ const [wall,table,light]=(h%3!==0?vivid:settings)[setting],x=76+h%48,y=260+h%42,angle=h%21-10,s=.85+(h%25)/100;
  let room='<rect width="360" height="640" fill="'+wall+'"/><path d="M0 255 360 222V640H0Z" fill="'+table+'"/><path d="M0 258 360 225" stroke="'+light+'" stroke-width="7"/>';
  if(['pavement','hall','bathroom'].includes(setting))room+='<path d="M0 395 360 351M0 515 360 468M55 640 157 240M250 640 229 236" stroke="#444" opacity=".16" fill="none" stroke-width="3"/>';
  else if(setting==='sofa')room+='<path d="M0 234q180-70 360 0v118q-180-30-360 0Z" fill="'+light+'"/><path d="M0 384 360 351" stroke="#666" opacity=".4" stroke-width="3"/>';

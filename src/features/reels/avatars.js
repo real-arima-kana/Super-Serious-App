@@ -24,13 +24,9 @@ function animeFallback(fan){
 }
 let observer=null;
 const waiting=new WeakMap();
-function showImage(el,url){
- if(!url||!el.isConnected)return;
- const img=document.createElement('img');img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.className='reel-profile-photo';
- img.onload=()=>{if(el.isConnected)el.replaceChildren(img);};img.onerror=()=>{};img.src=url;
-}
+function showImage(el,url){return new Promise(resolve=>{if(!url||!el.isConnected){resolve(false);return;}const img=document.createElement('img');img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.className='reel-profile-photo';img.onload=()=>{if(el.isConnected)el.replaceChildren(img);resolve(true);};img.onerror=()=>resolve(false);img.src=url;});}
 function loadAvatar(el,spec){
- if(spec.kind==='anime')animePicture(spec.fan).then(url=>showImage(el,url)).catch(()=>{});
+ if(spec.kind==='anime')animePicture(spec.fan).then(async url=>{if(!await showImage(el,url)&&el.isConnected&&url?.startsWith('https://re-zero-anime.jp/'))await showImage(el,await animePicture(spec.fan,{skipOfficial:true}));}).catch(()=>{});
  else showImage(el,spec.url);
 }
 export function releaseAvatars(root){for(const el of root.querySelectorAll('.reel-avatar,.reel-comment-avatar')){observer?.unobserve(el);waiting.delete(el);}}

@@ -1,6 +1,8 @@
 import {dialog,notify} from '../../core/dom.js';
 import {DEMO_REELS,formatCount,createReelState,displayedLikes,displayedComments,displayedReposts,isDoubleTap,shuffleReels} from './model.js';
 import {createMediaWindow} from './media-window.js';
+import {visibleThreads} from './comment-threads.js';
+import {musicCover} from './covers.js';
 import {attachAvatar,releaseAvatars} from './avatars.js';
 import {createImmersive} from './immersive.js';
 const icons={
@@ -30,7 +32,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
  const reels=shuffleReels(DEMO_REELS);
  const states=new Map(reels.map(r=>[r.id,createReelState()]));
  const feed=node('section','reels-feed');feed.setAttribute('aria-label','Sample reels');feed.tabIndex=0;
- const top=node('header','reels-top');const heading=node('h2','','Reels');const camera=iconButton('camera','Create reel');
+ const top=node('header','reels-top');const heading=iconButton('plus','Create reel','reel-icon reels-create-top');const camera=iconButton('camera','Camera');heading.onclick=()=>notify('Video creation is not available in this preview.');
  camera.onclick=()=>notify('Video creation is not available in this preview.');
  const tools=node('div','reels-top-tools'),expand=iconButton('expand','Full screen','reel-icon reels-expand');tools.append(expand,camera);top.append(heading,tools);root.append(feed,top);
  let currentDialog=null;
@@ -46,7 +48,7 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    const media=node('div','reel-media');post.append(media);
    const rail=node('div','reel-rail');
    const like=action('heart','Like',reel.likes),comment=action('comment','Comments',displayedComments(reel,state)),repost=action('repost','Repost',reel.reposts),share=action('share','Share',reel.shares),save=action('bookmark','Save'),more=action('more','More options');
-   const audioCover=node('div','reel-audio-cover');audioCover.innerHTML=svg('music');audioCover.setAttribute('aria-hidden','true');
+   const audioCover=node('div','reel-audio-cover');audioCover.innerHTML=musicCover(reel);audioCover.setAttribute('aria-hidden','true');
    function setLike(value){state.liked=value;pressed(like.b,value);like.b.setAttribute('aria-label',value?'Unlike':'Like');like.value.textContent=formatCount(displayedLikes(reel,state));if(value&&!matchMedia('(prefers-reduced-motion: reduce)').matches)like.b.animate?.([{transform:'scale(.9)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:210});}
    like.b.onclick=()=>setLike(!state.liked);pressed(like.b,false);
    // Click-based recognition works for touch and mouse; a swipe produces no click.
@@ -63,10 +65,40 @@ export default {id:'reels',label:'Reels',mount(root,{setTheme=()=>{}}={}){
    repost.b.onclick=()=>{state.reposted=!state.reposted;pressed(repost.b,state.reposted);repost.b.setAttribute('aria-label',state.reposted?'Undo repost':'Repost');repost.value.textContent=formatCount(displayedReposts(reel,state));};
    comment.b.onclick=()=>{
      const {d,content,open}=sheet('Comments');d.classList.add('reels-comment-sheet');const list=node('div','reel-comments');
-     function redraw(){releaseAvatars(list);list.replaceChildren();for(const c of [...reel.comments,...state.comments.map(text=>({user:'You',text,time:'now',likes:0}))]){const row=node('div','reel-comment'),portrait=avatar(c.user,'reel-comment-avatar'),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');meta.append(node('strong','',c.user),node('span','',c.time));body.append(meta,node('p','',c.text),node('small','','Reply'));const heart=node('div','reel-comment-likes');heart.innerHTML=svg('heart');heart.append(node('small','',String(c.likes)));row.append(portrait,body,heart);list.append(row);}}
      const form=node('form','reel-comment-form'),input=node('input');input.type='text';input.placeholder='Add a comment…';input.maxLength=280;input.required=true;input.setAttribute('aria-label','Comment');const send=node('button','primary','Post');send.type='submit';form.append(input,send);
-     form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;state.comments.push(value);input.value='';comment.value.textContent=formatCount(displayedComments(reel,state));redraw();};
-     redraw();content.append(list,form);open();
+     const replyBar=node('div','reel-reply-target'),cancel=node('button','','×');cancel.type='button';cancel.setAttribute('aria-label','Cancel reply');replyBar.hidden=true;
+     let replying=null;const expanded=new Set();
+     function clearReply(){replying=null;replyBar.hidden=true;input.placeholder='Add a comment…';}
+     cancel.onclick=clearReply;
+     function replyTo(c,parentId){replying=parentId||c.id;replyBar.replaceChildren(node('span','','Replying to '+c.user),cancel);replyBar.hidden=false;input.placeholder='Reply to '+c.user+'…';input.focus();}
+     function row(c,parentId){
+       const el=node('div','reel-comment'),portrait=avatar(c.user,'reel-comment-avatar'),body=node('div','reel-comment-body'),meta=node('div','reel-comment-meta');
+       meta.append(node('strong','',c.user),node('span','',c.time));
+       if(c.user===reel.creator)meta.append(node('span','reel-author-label','Author'));
+       body.append(meta,node('p','',c.text));
+       const actions=node('div','reel-comment-actions'),reply=node('button','','Reply');reply.type='button';reply.onclick=()=>replyTo(c,parentId);actions.append(reply);
+       if(c.likedByCreator){const marker=node('span','reel-creator-liked');const mini=avatar(reel.creator,'reel-comment-avatar reel-creator-mini');const tiny=node('span','reel-creator-heart');tiny.innerHTML=svg('heart');marker.append(mini,tiny,node('span','','Liked by creator'));actions.append(marker);}
+       body.append(actions);
+       const heart=iconButton('heart','Like comment','reel-comment-likes'),count=node('small','','');
+       heart.append(count);
+       function update(){const liked=state.commentLikes.has(c.id);pressed(heart,liked);heart.setAttribute('aria-label',liked?'Unlike comment':'Like comment');count.textContent=String(c.likes+(liked?1:0));}
+       heart.onclick=()=>{if(state.commentLikes.has(c.id))state.commentLikes.delete(c.id);else state.commentLikes.add(c.id);update();};update();
+       el.append(portrait,body,heart);return el;
+     }
+     function redraw(){
+       const top=list.scrollTop;releaseAvatars(list);list.replaceChildren();
+       for(const c of visibleThreads(reel,state)){
+         const thread=node('div','reel-thread');thread.append(row(c,null));
+         if(c.replies.length){
+           const toggle=node('button','reel-view-replies',expanded.has(c.id)?'Hide replies':'View '+c.replies.length+' '+(c.replies.length===1?'reply':'replies'));toggle.type='button';toggle.setAttribute('aria-expanded',String(expanded.has(c.id)));toggle.onclick=()=>{if(expanded.has(c.id))expanded.delete(c.id);else expanded.add(c.id);redraw();};thread.append(toggle);
+           if(expanded.has(c.id)){const replies=node('div','reel-comment-replies');for(const child of c.replies)replies.append(row(child,c.id));thread.append(replies);}
+         }
+         list.append(thread);
+       }
+       list.scrollTop=top;
+     }
+     form.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(!value)return;if(replying){state.comments.push({text:value,replyTo:replying});expanded.add(replying);}else state.comments.push(value);input.value='';clearReply();comment.value.textContent=formatCount(displayedComments(reel,state));redraw();};
+     redraw();content.append(list,replyBar,form);open();
    };
    share.b.onclick=()=>{if(immersive.active){immersive.exit();return;}const {content,open}=sheet('Share');content.append(node('p','muted','Sharing will be available when real reels are added.'));open();};
    pressed(save.b,false);save.b.onclick=()=>{state.saved=!state.saved;pressed(save.b,state.saved);save.b.setAttribute('aria-label',state.saved?'Unsave':'Save');notify(state.saved?'Saved for this session.':'Removed from saved.');};

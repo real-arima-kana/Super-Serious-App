@@ -36,7 +36,7 @@ const cutoutScores={
 };
 export function cutoutScore(object){return cutoutScores[object];}
 const palettes={
- office:['#dce5e4','#374c55','Georgia'],sms:['#0b0b0b','#f5f5f5','Arial'],flyer:['#f5e65b','#d12f3b','Impact'],space:['#070b25','#f5f0ff','Arial'],sad:['#222222','#fff','Georgia'],desktop:['#008080','#fff','Courier New'],presentation:['#f5f3e9','#1e3e67','Arial'],game:['#9bd3ee','#121c28','Courier New'],weather:['#779db8','#fff','Arial'],diagram:['#f1ecdc','#39443c','Courier New'],news:['#2b3656','#fff','Arial'],dance:['#ffc7df','#751c70','Impact'],school:['#f8f8f4','#242424','Comic Sans MS'],documentary:['#101010','#eee','Georgia']
+ office:['#d7effc','#234e79','Georgia'],sms:['#0b0b0b','#f5f5f5','Arial'],flyer:['#f5e65b','#d12f3b','Impact'],space:['#070b25','#f5f0ff','Arial'],sad:['#222222','#fff','Georgia'],desktop:['#008080','#fff','Courier New'],presentation:['#b0bbf5','#1e3e67','Arial'],game:['#72d9ff','#121c28','Courier New'],weather:['#2683ba','#fff','Arial'],diagram:['#fff1b4','#39443c','Courier New'],news:['#2b3656','#fff','Arial'],dance:['#ffc7df','#751c70','Impact'],school:['#f8f8f4','#242424','Comic Sans MS'],documentary:['#101010','#eee','Georgia']
 };
 function xml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function label(text,x,y,fill,font,size=19,align='middle',bold=false){return '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+fill+'" font-family="'+font+'" font-size="'+size+'" font-weight="'+(bold?'bold':'normal')+'">'+xml(text)+'</text>';}
